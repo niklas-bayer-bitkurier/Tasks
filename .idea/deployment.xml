@@ -8,6 +8,9 @@
           <mappings>
             <mapping deploy="/var/www/praktikum-nb-2026.bitkurier-systems.de" local="$PROJECT_DIR$" web="/" />
           </mappings>
+          <excludedPaths>
+            <excludedPath local="true" path="$PROJECT_DIR$/draft" />
+          </excludedPaths>
         </serverdata>
       </paths>
     </serverData>

@@ -2,7 +2,7 @@
 .idea/
 
 # Config and logins
-backend/config/config.php
+config/config.php
 .env
 
 # Logs and temporary files
