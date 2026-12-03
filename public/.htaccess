@@ -5,4 +5,4 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 
 # Redirect everything eles to index.php
-RewriteRule ^ public/index.php [QSA,L]
+RewriteRule ^ index.php [QSA,L]
