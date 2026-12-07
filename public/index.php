@@ -1,9 +1,12 @@
 <?php
 
-use Tasks\Core\Router;
-use Tasks\Core\Response;
 require_once __DIR__ . '/../vendor/autoload.php';
 
+use Tasks\Core\Router;
+use Tasks\Core\Response;
+use Tasks\Database\Database;
+
+$database = new Database(require_once __DIR__ . '/../config/database.php');
 $request = Tasks\Core\Request::fromGlobals();
 $router = new Router();
 
