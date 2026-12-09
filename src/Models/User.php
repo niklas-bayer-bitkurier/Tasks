@@ -2,17 +2,19 @@
 
 namespace Tasks\Models;
 
-readonly class User
+readonly class User implements \JsonSerializable
 {
     public int $id;
     public string $name;
     public string $role;
+    public ?string $hash;
 
-    public function __construct(int $id, string $name, string $role)
+    public function __construct(int $id, string $name, string $role, ?string $hash = null)
     {
         $this->id = $id;
         $this->name = $name;
         $this->role = $role;
+        $this->hash = $hash;
     }
 
     public function toArray(): array
@@ -27,5 +29,10 @@ readonly class User
     public function toJson(): string
     {
         return json_encode($this->toArray());
+    }
+
+    public function jsonSerialize(): array
+    {
+        return $this->toArray();
     }
 }

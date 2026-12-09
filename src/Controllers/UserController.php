@@ -41,4 +41,35 @@ class UserController
         $response->body = [$user->toArray()];
         return $response;
     }
+
+    public function update(Request $request): Response {
+        $user_id = $request->body['user_id'] ?? null;
+        $username = $request->body['username'] ?? null;
+
+        if ($user_id || $username === null) {
+            return new Response("A user ID and the new username must be specified in request body.", 400);
+        }
+
+        $res = $this->userService->updateUser($user_id, $username);
+
+        if ($res)
+            return new Response("User updated", 200);
+
+        return new Response("User update failed", 400);
+    }
+
+    public function delete(Request $request): Response {
+        $user_id = $request->body['user_id'] ?? null;
+
+        if ($user_id) {
+            return new Response("A user ID must be specified in request body.", 400);
+        }
+
+        $res = $this->userService->deleteUser($user_id);
+
+        if ($res)
+            return new Response("User deleted", 200);
+
+        return new Response("User deletion failed", 400);
+    }
 }

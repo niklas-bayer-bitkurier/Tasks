@@ -4,9 +4,9 @@ namespace Tasks\Services;
 use Tasks\Models\User;
 use Tasks\Repositories\UserRepository;
 
-class UserService
+readonly class UserService
 {
-    private readonly UserRepository $userRepository;
+    private UserRepository $userRepository;
 
     public function __construct(UserRepository $userRepository)
     {
