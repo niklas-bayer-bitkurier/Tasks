@@ -1,4 +1,5 @@
 DROP TABLE IF EXISTS tasks_user;
+DROP TABLE IF EXISTS tasks_auth_token;
 
 CREATE TABLE tasks_user (
     id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
