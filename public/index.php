@@ -23,10 +23,8 @@ $router = new Router();
 register_routes($router, $userController, $sessionController);
 
 try {
-    $tok = $request->session;
     $response = $router->dispatch($request);
     $response->headers[] = "Content-Type: application/json; charset=UTF-8";
-    $response->body[] = $tok;
     $response->send();
     exit;
 } catch (\Tasks\Core\Exceptions\MethodNotAllowedException|\Tasks\Core\Exceptions\NotFoundException $e) {

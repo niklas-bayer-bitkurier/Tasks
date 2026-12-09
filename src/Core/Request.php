@@ -82,8 +82,8 @@ readonly class Request
 
         if (!is_array($body) && $body !== null)
             $body = null;
-        $cookieName = SessionHelper::getSessionCookieName();
-        $token = $_COOKIE[$cookieName] ?? null;
+
+        $token = $_COOKIE[SessionHelper::getSessionCookieName()] ?? null;
         $session = isset($token) && isset($sessionRepository)
             ? $sessionRepository->findByTokenHash(SessionHelper::hashToken($token))
             : null;
