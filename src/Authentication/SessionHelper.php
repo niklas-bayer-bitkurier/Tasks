@@ -4,7 +4,9 @@ namespace Tasks\Authentication;
 
 use Random\RandomException;
 use Tasks\Models\Sessions\Session;
+use Tasks\Models\Sessions\SessionWithPlainToken;
 use Tasks\Models\Users\User;
+use Tasks\Repositories\SessionRepository;
 
 class SessionHelper
 {
@@ -24,25 +26,22 @@ class SessionHelper
      * Creates a new session for the specified user.
      * @param User $owner The owner of the session.
      * @param int $expiresIn An integer representing the session's validity period in hours.
-     * @return Session The newly created session.
+     * @return SessionWithPlainToken The newly created session.
      */
-    public static function create(User $owner, int $expiresIn = 1): Session
+    public static function create(User $owner, int $expiresIn = 1): SessionWithPlainToken
     {
         try {
             $createdAt = time();
             $expiresAt = $createdAt + self::hoursToSeconds($expiresIn);
             $value = bin2hex(random_bytes(32));
-            return new Session($value, $expiresAt, $createdAt, $owner, false);
+            return new SessionWithPlainToken($value, $expiresAt, $createdAt, $owner, fn ($token) => self::hashToken($token));
         } catch (RandomException $e) {
             throw new \RuntimeException("Cannot create token.", $e->getCode(), $e);
         }
     }
 
-    public static function setSessionCookie(?Session $session): void
+    public static function setSessionCookie(?SessionWithPlainToken $session): void
     {
-        if ($session?->isHashed)
-            throw new \LogicException("Cannot set hashed session token as cookie.");
-
         setcookie(
             self::getSessionCookieName(),
             $session?->token ?? '',
@@ -54,6 +53,14 @@ class SessionHelper
                 'samesite' => 'Lax'
             ]
         );
+    }
+
+    public static function getSessionFromGlobals(SessionRepository $sessionRepository): ?Session
+    {
+        $token = $_COOKIE[self::getSessionCookieName()] ?? null;
+        return isset($token)
+            ? $sessionRepository->findByTokenHash(self::hashToken($token))
+            : null;
     }
 
     public static function terminate(Session $session): void

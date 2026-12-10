@@ -83,10 +83,10 @@ readonly class Request
         if (!is_array($body) && $body !== null)
             $body = null;
 
-        $token = $_COOKIE[SessionHelper::getSessionCookieName()] ?? null;
-        $session = isset($token) && isset($sessionRepository)
-            ? $sessionRepository->findByTokenHash(SessionHelper::hashToken($token))
+        $session = isset($sessionRepository)
+            ? SessionHelper::getSessionFromGlobals($sessionRepository)
             : null;
+
         return new self($path, $method, $query, $body, $params, $session);
     }
 }

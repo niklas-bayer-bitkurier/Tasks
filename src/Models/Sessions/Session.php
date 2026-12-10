@@ -5,28 +5,19 @@ namespace Tasks\Models\Sessions;
 use Tasks\Authentication\SessionHelper;
 use Tasks\Models\Users\User;
 
-readonly class Session
+readonly class Session implements SessionTokenHashProvider
 {
-    public string $token;
+    public string $tokenHash;
     public int $expiresAt;
     public int $createdAt;
     public User $owner;
-    public bool $isHashed;
 
-    public function __construct(string $token, int $expiresAt, int $createdAt, User $owner, bool $isHashed = true)
+    public function __construct($tokenHash, int $expiresAt, int $createdAt, User $owner)
     {
-        $this->token = $token;
+        $this->tokenHash = $tokenHash;
         $this->expiresAt = $expiresAt;
         $this->createdAt = $createdAt;
         $this->owner = $owner;
-        $this->isHashed = $isHashed;
-    }
-
-    public function getTokenHash(): string
-    {
-        if ($this->isHashed)
-            return $this->token;
-        return SessionHelper::hashToken($this->token);
     }
 
     public function isValid(): bool

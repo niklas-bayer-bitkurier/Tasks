@@ -125,12 +125,13 @@ readonly class SessionService
      */
     private function createSessionFor(User $user): ?Session
     {
-        $session = SessionHelper::create($user);
+        $plainSession = SessionHelper::create($user);
+        $session = new Session($plainSession->tokenHash, $plainSession->expiresAt, $plainSession->createdAt, $plainSession->owner);
 
         if (!$this->sessionRepository->save($session))
             return null;
 
-        SessionHelper::setSessionCookie($session);
+        SessionHelper::setSessionCookie($plainSession);
         return $session;
     }
 }

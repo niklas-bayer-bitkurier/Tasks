@@ -5,6 +5,7 @@ namespace Tasks\Repositories;
 use PDO;
 use PDOException;
 use Tasks\Models\Sessions\Session;
+use Tasks\Models\Sessions\SessionTokenHashProvider;
 use Tasks\Models\Users\User;
 
 /**
@@ -27,11 +28,14 @@ readonly class SessionRepository
     /**
      * Retrieves a session by its token hash.
      *
-     * @param string $tokenHash The token hash to look for.
+     * @param string|SessionTokenHashProvider $tokenHash The token hash to look for.
      * @return ?Session An object representing the retrieves session or null if no session with the specified token hash was be found.
      */
-    public function findByTokenHash(string $tokenHash): ?Session
+    public function findByTokenHash(string|SessionTokenHashProvider $tokenHash): ?Session
     {
+        if ($tokenHash instanceof SessionTokenHashProvider)
+            $tokenHash = $tokenHash->tokenHash;
+
         try {
             $stmt = $this->pdo->prepare('
                 SELECT
@@ -51,7 +55,7 @@ readonly class SessionRepository
             if (!$result)
                 return null;
             $user = new User($result['user_id'], $result['user_name'], $result['user_role']);
-            return new Session($result['token_hash'], $result['expires_at'], $result['created_at'], $user, true);
+            return new Session($result['token_hash'], $result['expires_at'], $result['created_at'], $user);
         } catch (PDOException $e) {
             error_log($e->getMessage());
             return null;
@@ -76,7 +80,7 @@ readonly class SessionRepository
             ');
             $stmt->execute([
                 'user_id' => $session->owner->id,
-                'token_hash' => $session->getTokenHash(),
+                'token_hash' => $session->tokenHash,
                 'expires_at' => $session->expiresAt,
                 'created_at' => $session->createdAt
             ]);
@@ -90,18 +94,21 @@ readonly class SessionRepository
     /**
      * Deletes a session.
      *
-     * @param Session $session The session to delete.
+     * @param string|SessionTokenHashProvider $tokenHash The session token hash that identifies the session to delete.
      * @return bool True if the session could be deleted; otherwise, false.
      */
-    public function delete(Session $session): bool
+    public function delete(string|SessionTokenHashProvider $tokenHash): bool
     {
+        if ($tokenHash instanceof SessionTokenHashProvider)
+            $tokenHash = $tokenHash->tokenHash;
+
         try {
             $stmt = $this->pdo->prepare('
                 DELETE FROM tasks_auth_token
                 WHERE token_hash = :token_hash
             ');
             $stmt->execute([
-                'token_hash' => $session->getTokenHash()
+                'token_hash' => $tokenHash
             ]);
 
             if ($stmt->rowCount() !== 1)
