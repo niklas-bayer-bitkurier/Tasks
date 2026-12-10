@@ -1,7 +1,7 @@
 <?php
 
 namespace Tasks\Services\Results;
-use Tasks\Models\Session;
+use Tasks\Models\Sessions\Session;
 
 readonly class SignupResult extends Result
 {

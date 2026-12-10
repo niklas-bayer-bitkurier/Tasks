@@ -4,8 +4,8 @@ namespace Tasks\Repositories;
 
 use PDO;
 use PDOException;
-use Tasks\Models\Session;
-use Tasks\Models\User;
+use Tasks\Models\Sessions\Session;
+use Tasks\Models\Users\User;
 
 readonly class SessionRepository
 {

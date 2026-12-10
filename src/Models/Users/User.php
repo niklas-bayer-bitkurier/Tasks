@@ -1,20 +1,18 @@
 <?php
 
-namespace Tasks\Models;
+namespace Tasks\Models\Users;
 
-readonly class User implements \JsonSerializable
+readonly class User implements UserIdProvider, UserNameProvider, \JsonSerializable
 {
     public int $id;
     public string $name;
     public string $role;
-    public ?string $hash;
 
-    public function __construct(int $id, string $name, string $role, ?string $hash = null)
+    public function __construct(int $id, string $name, string $role)
     {
         $this->id = $id;
         $this->name = $name;
         $this->role = $role;
-        $this->hash = $hash;
     }
 
     public function toArray(): array

@@ -3,11 +3,12 @@
 namespace Tasks\Controllers;
 use Tasks\Core\Request;
 use Tasks\Core\Response;
+use Tasks\Models\Users\UserUpdateData;
 use Tasks\Services\UserService;
 
-class UserController
+readonly class UserController
 {
-    private readonly UserService $userService;
+    private UserService $userService;
 
     public function __construct(UserService $userService)
     {
@@ -50,7 +51,8 @@ class UserController
             return new Response("A user ID and the new username must be specified in request body.", 400);
         }
 
-        $res = $this->userService->updateUser($user_id, $username);
+        $user = new UserUpdateData($user_id, $username);
+        $res = $this->userService->updateUser($user);
 
         if ($res)
             return new Response("User updated", 200);

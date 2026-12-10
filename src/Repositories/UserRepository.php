@@ -1,9 +1,15 @@
 <?php
 
 namespace Tasks\Repositories;
+
 use PDO;
 use PDOStatement;
-use Tasks\Models\User;
+use Tasks\Models\Users\User;
+use Tasks\Models\Users\UserCreateData;
+use Tasks\Models\Users\UserIdProvider;
+use Tasks\Models\Users\UserNameProvider;
+use Tasks\Models\Users\UserUpdateData;
+use Tasks\Models\Users\UserWithCredentials;
 
 /**
  * Represents a repository class for a {@see User}.
@@ -25,7 +31,7 @@ readonly class UserRepository
     /**
      * Retrieves all users.
      *
-     * @return array An array containing all user objects.
+     * @return array<User> An array containing all user objects.
      */
     public function findAll(): array
     {
@@ -37,13 +43,16 @@ readonly class UserRepository
     }
 
     /**
-     * Retrieves a user by its ID.
+     * Retrieves a user by their ID.
      *
-     * @param int $id The ID of the user to retrieve.
-     * @return User|null An object representing the retrieved user or null if no user with the specified ID was found.
+     * @param int|UserIdProvider $id The ID of the user to retrieve.
+     * @return ?User An object representing the retrieved user or null if no user with the specified ID was found.
      */
-    public function findById(int $id): ?User
+    public function findById(int|UserIdProvider $id): ?User
     {
+        if ($id instanceof UserIdProvider)
+            $id = $id->id;
+
         $stmt = $this->pdo->prepare('
             SELECT id, name, role FROM tasks_user
             WHERE id = :id
@@ -55,13 +64,16 @@ readonly class UserRepository
     }
 
     /**
-     * Retrieves a user by its name.
+     * Retrieves a user by their name.
      *
-     * @param string $username The name of the user to retrieve.
-     * @return User|null An object representing the retrieved user or null if no user with the specified name was found.
+     * @param string|UserNameProvider $username The name of the user to retrieve.
+     * @return ?User An object representing the retrieved user or null if no user with the specified name was found.
      */
-    public function findByUsername(string $username): ?User
+    public function findByUsername(string|UserNameProvider $username): ?User
     {
+        if ($username instanceof UserNameProvider)
+            $username = $username->name;
+
         $stmt = $this->pdo->prepare('
             SELECT id, name, role FROM tasks_user
             WHERE name = :name
@@ -72,8 +84,17 @@ readonly class UserRepository
         return self::fetchUser($stmt);
     }
 
-    public function findByUsernameIncludingHash(string $username): ?User
+    /**
+     * Retrieves a user and their credentials by their name.
+     *
+     * @param string|UserNameProvider $username The name of the user to retrieve.
+     * @return ?UserWithCredentials An object representing the retrieved user or null if no user with the specified name was found.
+     */
+    public function findByUsernameIncludingHash(string|UserNameProvider $username): ?UserWithCredentials
     {
+        if ($username instanceof UserNameProvider)
+            $username = $username->name;
+
         $stmt = $this->pdo->prepare('
             SELECT id, name, role, hash FROM tasks_user
             WHERE name = :name
@@ -81,18 +102,19 @@ readonly class UserRepository
         $stmt->execute([
             'name' => $username
         ]);
-        return self::fetchUser($stmt);
+        return self::fetchUser(
+            $stmt,
+            fn (...$args): UserWithCredentials => new UserWithCredentials(...$args)
+        );
     }
 
     /**
-     * Stores a newly created user.
+     * Stores the user data.
      *
-     * Newly created users may not provide a valid ID; furthermore, their ID must be a value less than 0. Additionally, their hash property must be set.
-     *
-     * @param array $user The user to store.
-     * @return User|null An object representing the stored user, based on the specified user, but with its actual ID, or null if the user could not be saved.
+     * @param UserCreateData $user The user to store.
+     * @return ?User An object representing the stored user.
      */
-    public function save(array $user): ?User
+    public function save(UserCreateData $user): ?User
     {
         try {
             $this->pdo->beginTransaction();
@@ -104,8 +126,8 @@ readonly class UserRepository
                 )
             ');
             $stmt->execute([
-                'name' => $user['name'],
-                'hash' => $user['hash'],
+                'name' => $user->name,
+                'hash' => $user->hash,
             ]);
 
             if ($stmt->rowCount() !== 1) {
@@ -126,27 +148,63 @@ readonly class UserRepository
     }
 
     /**
-     * Updates an already saved user.
+     * Updates a user.
      *
-     * @param User $user The user to update.
+     * @param UserUpdateData $user The user to update.
      * @return bool True if the user could be updated; otherwise, false.
      */
-    public function update(User $user): bool
+    public function update(UserUpdateData $user): bool
     {
-        if ($user->id < 1)
+        try {
+            $this->pdo->beginTransaction();
+            $stmt = $this->pdo->prepare('
+                UPDATE tasks_user
+                SET name = :name
+                WHERE id = :id
+            ');
+            $stmt->execute([
+                'id' => $user->id,
+                'name' => $user->name
+            ]);
+
+            if ($stmt->rowCount() !== 1) {
+                $this->pdo->rollBack();
+                return false;
+            }
+
+            $this->pdo->commit();
+            return true;
+        } catch (\Exception $e) {
+            if ($this->pdo->inTransaction())
+                $this->pdo->rollBack();
+            if ($e instanceof \PDOException)
+                throw $e;
+            return false;
+        }
+    }
+
+    /**
+     * Deletes a user.
+     *
+     * @param int|UserIdProvider $id The ID of the user to delete.
+     * @return bool True if the user could be deleted; otherwise, false.
+     */
+    public function delete(int|UserIdProvider $id): bool
+    {
+        if ($id instanceof UserIdProvider)
+            $id = $id->id;
+
+        if ($id->id < 1)
             throw new \RuntimeException("User ID may not be -1.");
 
         try {
             $this->pdo->beginTransaction();
             $stmt = $this->pdo->prepare('
-                UPDATE tasks_user
-                SET name = :name, role = :role
+                DELETE FROM tasks_user
                 WHERE id = :id
             ');
             $stmt->execute([
-                'id' => $user->id,
-                'name' => $user->name,
-                'role' => $user->role,
+                'id' => $id->id
             ]);
 
             if ($stmt->rowCount() !== 1) {
@@ -169,22 +227,31 @@ readonly class UserRepository
      * Checks whether the specified user exists.
      *
      * The user is identified by either their ID or username.
-     * If a valid user ID is provided, only the ID is checked.
-     * In this case, other user credentials are ignored,
-     * even if they differ from the stored ones.
+     * If a user ID is provided, only the ID is checked.
+     * In this case, the username is ignored,
+     * even if it differs from the stored one.
      *
-     * @param array $user The user to check.
+     * @param UserIdProvider|UserNameProvider $user The user to check.
      * @return bool True if the user exists; otherwise, false.
      */
-    public function exists(array $user): bool
+    public function exists(UserIdProvider|UserNameProvider $user): bool
     {
         if ($user->id > 0)
             return $this->existsById($user->id);
         return $this->existsByUsername($user->name);
     }
 
-    public function existsById(int $id): bool
+    /**
+     * Checks whether a user with the specified ID exists.
+     *
+     * @param int|UserIdProvider $id The ID of the user to check.
+     * @return bool True if the user exists; otherwise, false.
+     */
+    public function existsById(int|UserIdProvider $id): bool
     {
+        if ($id instanceof UserIdProvider)
+            $id = $id->id;
+
         $stmt = $this->pdo->prepare('
             SELECT COUNT(ID) FROM tasks_user
             WHERE id = :id
@@ -196,8 +263,17 @@ readonly class UserRepository
         return $stmt->fetchColumn() > 0;
     }
 
-    public function existsByUsername(string $username): bool
+    /**
+     * Checks whether a user with the specified name exists.
+     *
+     * @param string|UserNameProvider $username The name of the user to check.
+     * @return bool True if the user exists; otherwise, false.
+     */
+    public function existsByUsername(string|UserNameProvider $username): bool
     {
+        if ($username instanceof UserNameProvider)
+            $username = $username->name;
+
         $stmt = $this->pdo->prepare('
             SELECT COUNT(id) FROM tasks_user
             WHERE name = :name
@@ -209,6 +285,12 @@ readonly class UserRepository
         return $stmt->fetchColumn() > 0;
     }
 
+    /**
+     * Fetches the specified statement and maps the results to an user array.
+     *
+     * @param PDOStatement $stmt The statement to fetch from.
+     * @return array<User> An array containing all fetched user objects.
+     */
     private static function fetchUsers(PDOStatement $stmt): array
     {
         return array_map(
@@ -217,11 +299,22 @@ readonly class UserRepository
         );
     }
 
-    private static function fetchUser(PDOStatement $stmt): ?User
-    {
+    /**
+     * Fetches the specified statement once.
+     *
+     * @template T of User
+     * @param PDOStatement $stmt The statement to fetch.
+     * @param ?callable(mixed ...$args): T $handler A callable that calls the constructor with specified arguments if children of {@see User} are preferred. Null if you want a normal user object.
+     * @return ?T An object representing the fetched user.
+     */
+    private static function fetchUser(PDOStatement $stmt, ?callable $handler = null): ?User {
+        $handler ??= fn (...$args): User => new User(...$args);
         $args = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$args)
+
+        if (!$args) {
             return null;
-        return new User(...$args);
+        }
+
+        return $handler(...$args);
     }
 }

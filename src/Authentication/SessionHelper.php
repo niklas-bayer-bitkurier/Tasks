@@ -3,8 +3,8 @@
 namespace Tasks\Authentication;
 
 use Random\RandomException;
-use Tasks\Models\Session;
-use Tasks\Models\User;
+use Tasks\Models\Sessions\Session;
+use Tasks\Models\Users\User;
 
 class SessionHelper
 {

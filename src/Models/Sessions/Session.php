@@ -1,8 +1,9 @@
 <?php
 
-namespace Tasks\Models;
+namespace Tasks\Models\Sessions;
 
 use Tasks\Authentication\SessionHelper;
+use Tasks\Models\Users\User;
 
 readonly class Session
 {

@@ -3,7 +3,7 @@
 namespace Tasks\Core;
 
 use Tasks\Authentication\SessionHelper;
-use Tasks\Models\Session;
+use Tasks\Models\Sessions\Session;
 use Tasks\Repositories\SessionRepository;
 
 /**

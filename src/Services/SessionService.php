@@ -4,8 +4,9 @@ namespace Tasks\Services;
 
 use Tasks\Authentication\PasswordHelper;
 use Tasks\Authentication\SessionHelper;
-use Tasks\Models\Session;
-use Tasks\Models\User;
+use Tasks\Models\Sessions\Session;
+use Tasks\Models\Users\User;
+use Tasks\Models\Users\UserCreateData;
 use Tasks\Repositories\SessionRepository;
 use Tasks\Repositories\UserRepository;
 use Tasks\Services\Results\LoginResult;
@@ -59,10 +60,8 @@ readonly class SessionService
         if ($this->userRepository->findByUsername($username) !== null)
             return SignupResult::userAlreadyExists();
 
-        $user = $this->userRepository->save([
-            'name' => $username,
-            'hash' => $hash,
-        ]);
+        $user = new UserCreateData($username, $hash);
+        $user = $this->userRepository->save($user);
 
         if (!isset($user))
             return SignupResult::internalError();
