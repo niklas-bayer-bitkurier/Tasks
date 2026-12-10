@@ -1,6 +1,7 @@
 <?php
 
 namespace Tasks\Core;
+
 use Tasks\Core\Exceptions\MethodNotAllowedException;
 use Tasks\Core\Exceptions\NotFoundException;
 use Tasks\Core\Exceptions\TooManyMethodsOnRouteException;

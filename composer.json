@@ -3,5 +3,8 @@
     "psr-4": {
       "Tasks\\": "src/"
     }
+  },
+  "require": {
+    "ext-pdo": "*"
   }
 }

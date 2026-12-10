@@ -60,6 +60,10 @@ class Response
             $header = $this->headers[$i];
             header($header);
         }
+        if (!in_array('Content-Type: application/json; charset=UTF-8', $this->headers)) {
+            echo "{$this->response_code}: {$this->message}";
+            return;
+        }
         $result['message'] = $this->message;
         $result['body'] = $this->body;
         $result['status'] = $this->response_code;

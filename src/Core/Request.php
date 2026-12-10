@@ -2,6 +2,10 @@
 
 namespace Tasks\Core;
 
+use Tasks\Authentication\SessionHelper;
+use Tasks\Models\Sessions\Session;
+use Tasks\Repositories\SessionRepository;
+
 /**
  * Represents encapsulated request data.
  */
@@ -24,9 +28,13 @@ readonly class Request
      */
     public ?array $body;
     /**
-     * @var ?array Represents the request's GET parameters.
+     * @var ?array Represents the request's GET parameters or null if the request method was not GET or no parameters where given.
      */
     public ?array $params;
+    /**
+     * @var ?Session Represents the request's associated session or null of not session is associated.
+     */
+    public ?Session $session;
 
     /**
      * Initializes a new instance of the {@see Request} class.
@@ -37,13 +45,14 @@ readonly class Request
      * @param ?array<string> $body The body of the request or null.
      * @param ?array $params The GET parameters.
      */
-    public function __construct(string $path, string $method, ?string $query = null, ?array $body = null, ?array $params = null)
+    public function __construct(string $path, string $method, ?string $query = null, ?array $body = null, ?array $params = null, ?Session $session = null)
     {
         $this->path = $path;
         $this->method = $method;
         $this->query = $query;
         $this->body = $body;
         $this->params = $params;
+        $this->session = $session;
     }
 
     /**
@@ -64,17 +73,24 @@ readonly class Request
     /**
      * Creates a new instance of the {@see Request} class from the globally accessible request data.
      *
+     * @param ?SessionRepository $sessionRepository The repository responsible for retrieving sessions.
      * @return self A request instance representing the transferred request data.
      */
-    public static function fromGlobals(): self
+    public static function fromGlobals(?SessionRepository $sessionRepository = null): self
     {
         $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
         $method = $_SERVER['REQUEST_METHOD'];
         $query = $_SERVER['QUERY_STRING'];
         $body = json_decode(file_get_contents("php://input"), true);
         $params = $method === 'GET' ? $_GET : null;
+
         if (!is_array($body) && $body !== null)
             $body = null;
-        return new self($path, $method, $query, $body, $params);
+
+        $session = isset($sessionRepository)
+            ? SessionHelper::getSessionFromGlobals($sessionRepository)
+            : null;
+
+        return new self($path, $method, $query, $body, $params, $session);
     }
 }
