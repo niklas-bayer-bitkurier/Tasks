@@ -19,7 +19,7 @@ readonly class UserController
     {
         $users = $this->userService->getAllUsers();
         $response = new Response("All users fetched", 200);
-        $response->body = $users;
+        $response->body['users'] = $users;
         return $response;
     }
 
@@ -31,15 +31,16 @@ readonly class UserController
 
         if (!$requestee_id) {
             $response = new Response("Specified user was in wrong format. It must be an integer value greater than 0 representing the user ID.", 404);
-            $response->body = ['params' => implode(', ',$request->params)];
+            $response->body['params'] = $request->params;
             return $response;
         }
+
         $user = $this->userService->getById($requestee_id);
         if (!isset($user)) {
             return new Response("Specified user not found", 404);
         }
         $response = new Response("Specified user fetched", 200);
-        $response->body = [$user->toArray()];
+        $response->body['user'] = $user->toArray();
         return $response;
     }
 
