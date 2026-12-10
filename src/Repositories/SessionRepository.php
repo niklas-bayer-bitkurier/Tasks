@@ -48,7 +48,7 @@ readonly class SessionRepository
                 FROM tasks_auth_token
                 JOIN tasks_user user
                     ON user.id = tasks_auth_token.user_id
-                WHERE tasks_auth_token.token_hash = :token_hash;
+                WHERE tasks_auth_token.token_hash = :token_hash
             ');
             $stmt->execute(['token_hash' => $tokenHash]);
             $result = $stmt->fetch(PDO::FETCH_ASSOC);

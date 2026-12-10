@@ -25,7 +25,7 @@ readonly class SessionService
     /**
      * Initializes a new instance of the {@see SessionService} class.
      *
-     * @param SessionRepository $sessionRepository The repository responsible for retrieving and storing session.
+     * @param SessionRepository $sessionRepository The repository responsible for retrieving and storing sessions.
      * @param UserRepository $userRepository The repository responsible for retrieving and storing users.
      */
     public function __construct(SessionRepository $sessionRepository, UserRepository $userRepository)
@@ -86,6 +86,9 @@ readonly class SessionService
     public function signup(string $username, string $password): SignupResult
     {
         $hash = PasswordHelper::hashPassword($password);
+
+        if (!isset($hash))
+            return SignupResult::internalError();
 
         if ($this->userRepository->findByUsername($username) !== null)
             return SignupResult::userAlreadyExists();

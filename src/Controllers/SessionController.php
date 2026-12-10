@@ -7,15 +7,29 @@ use Tasks\Core\Response;
 use Tasks\Services\Results\ResultCode;
 use Tasks\Services\SessionService;
 
+/**
+ * Represents a controller that manages requests related to signing up, logging in, and logging out.
+ */
 readonly class SessionController
 {
     private SessionService $sessionService;
 
+    /**
+     * Initializes a new instance of the {@see SessionService} class.
+     *
+     * @param SessionService $sessionService The session service that takes care of the session operations.
+     */
     public function __construct(SessionService $sessionService)
     {
         $this->sessionService = $sessionService;
     }
 
+    /**
+     * Retrieves the current login status.
+     *
+     * @param Request $request The request data that demanded to fetch the login status.
+     * @return Response The generated response data with information about the login status.
+     */
     public function getLoginStatus(Request $request): Response
     {
         if (isset($request->session))
@@ -23,6 +37,12 @@ readonly class SessionController
         return new Response("Logged in status: false", 200);
     }
 
+    /**
+     * Logs the specified user in.
+     *
+     * @param Request $request The request data that demanded to log in.
+     * @return Response The generated response data with information about the login success.
+     */
     public function login(Request $request): Response
     {
         $username = $request->body['username'] ?? null;
@@ -48,6 +68,12 @@ readonly class SessionController
         };
     }
 
+    /**
+     * Logs the current user out.
+     *
+     * @param Request $request The request data that demanded to log out.
+     * @return Response The generated response data with information about the logout success.
+     */
     public function logout(Request $request): Response
     {
         if (!isset($request->session))
@@ -65,6 +91,12 @@ readonly class SessionController
         };
     }
 
+    /**
+     * Signs the specified user up.
+     *
+     * @param Request $request The request data that demanded to sign up.
+     * @return Response The generated response data with information about the signup success.
+     */
     public function signup(Request $request): Response
     {
         $username = $request->body['username'] ?? null;

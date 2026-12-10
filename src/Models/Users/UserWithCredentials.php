@@ -3,7 +3,7 @@
 namespace Tasks\Models\Users;
 
 /**
- * Represents encapsulated user data including their hash.
+ * Represents encapsulated user data including its hash.
  */
 final readonly class UserWithCredentials extends User implements UserHashProvider
 {

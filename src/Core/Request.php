@@ -28,9 +28,12 @@ readonly class Request
      */
     public ?array $body;
     /**
-     * @var ?array Represents the request's GET parameters.
+     * @var ?array Represents the request's GET parameters or null if the request method was not GET or no parameters where given.
      */
     public ?array $params;
+    /**
+     * @var ?Session Represents the request's associated session or null of not session is associated.
+     */
     public ?Session $session;
 
     /**
@@ -70,6 +73,7 @@ readonly class Request
     /**
      * Creates a new instance of the {@see Request} class from the globally accessible request data.
      *
+     * @param ?SessionRepository $sessionRepository The repository responsible for retrieving sessions.
      * @return self A request instance representing the transferred request data.
      */
     public static function fromGlobals(?SessionRepository $sessionRepository = null): self

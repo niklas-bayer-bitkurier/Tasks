@@ -1,6 +1,7 @@
 <?php
 
 namespace Tasks\Database;
+
 use PDO;
 use PDOException;
 

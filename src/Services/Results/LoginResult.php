@@ -1,6 +1,7 @@
 <?php
 
 namespace Tasks\Services\Results;
+
 use Tasks\Models\Sessions\Session;
 
 /**

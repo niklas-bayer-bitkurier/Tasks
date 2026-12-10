@@ -1,6 +1,7 @@
 <?php
 
 namespace Tasks\Core\Exceptions;
+
 use Exception;
 
 /**
