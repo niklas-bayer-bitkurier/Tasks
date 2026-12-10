@@ -4,7 +4,7 @@ namespace Tasks\Controllers;
 
 use Tasks\Core\Request;
 use Tasks\Core\Response;
-use Tasks\Services\Results\ResultKind;
+use Tasks\Services\Results\ResultCode;
 use Tasks\Services\SessionService;
 
 readonly class SessionController
@@ -36,15 +36,15 @@ readonly class SessionController
 
         $result = $this->sessionService->login($username, $password);
 
-        return match ($result->kind) {
-            ResultKind::SUCCESS
+        return match ($result->code) {
+            ResultCode::SUCCESS
             => new Response("Logged in successfully.", 200),
-            ResultKind::WRONG_CREDENTIALS, ResultKind::USER_DOES_NOT_EXIST
+            ResultCode::WRONG_CREDENTIALS, ResultCode::USER_DOES_NOT_EXIST
             => new Response("Wrong username or password.", 400),
-            ResultKind::INTERNAL_ERROR
+            ResultCode::INTERNAL_ERROR
             => new Response('Could not log in.', 500),
             default
-            => throw new \LogicException("Unhandled session service result: {$result->kind}}")
+            => throw new \LogicException("Unhandled session service result: {$result->code}}")
         };
     }
 
@@ -55,13 +55,13 @@ readonly class SessionController
 
         $result = $this->sessionService->logout($request->session);
 
-        return match ($result->kind) {
-            ResultKind::SUCCESS
+        return match ($result->code) {
+            ResultCode::SUCCESS
             => new Response("Logged out successfully.", 200),
-            ResultKind::COULD_NOT_LOGOUT
+            ResultCode::COULD_NOT_LOGOUT
             => new Response("Could not log out.", 400),
             default
-            => throw new \LogicException("Unhandled session service result: {$result->kind}")
+            => throw new \LogicException("Unhandled session service result: {$result->code}")
         };
     }
 
@@ -78,15 +78,15 @@ readonly class SessionController
 
         $result = $this->sessionService->signup($username, $password);
 
-        return match ($result->kind) {
-            ResultKind::SUCCESS
+        return match ($result->code) {
+            ResultCode::SUCCESS
             => new Response("Logged in successfully.", 200),
-            ResultKind::USER_ALREADY_EXISTS
+            ResultCode::USER_ALREADY_EXISTS
             => new Response("The username is invalid.", 400),
-            ResultKind::INTERNAL_ERROR
+            ResultCode::INTERNAL_ERROR
             => new Response('Could not sign up.', 500),
             default
-            => throw new \LogicException("Unhandled session service result: {$result->kind}")
+            => throw new \LogicException("Unhandled session service result: {$result->code}")
         };
     }
 }

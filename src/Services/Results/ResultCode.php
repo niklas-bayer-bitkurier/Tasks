@@ -2,7 +2,7 @@
 
 namespace Tasks\Services\Results;
 
-enum ResultKind: string
+enum ResultCode: string
 {
     // General
     case SUCCESS = 'success';

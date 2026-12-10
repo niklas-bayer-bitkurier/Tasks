@@ -2,17 +2,33 @@
 
 namespace Tasks\Services\Results;
 
+/**
+ * Represents the base class for session service results.
+ */
 readonly abstract class Result
 {
-    public ResultKind $kind;
+    /**
+     * @var ResultCode Represents the code that identifies the result.
+     */
+    public ResultCode $code;
 
-    protected function __construct(ResultKind $kind)
+    /**
+     * Initializes a new instance of the {@see Result} class.
+     *
+     * @param ResultCode $code The code that identifies the result.
+     */
+    protected function __construct(ResultCode $code)
     {
-        $this->kind = $kind;
+        $this->code = $code;
     }
 
+    /**
+     * Determines whether the result represents a success.
+     *
+     * @return bool True if the result represents a success; otherwise, false.
+     */
     public function isSuccess(): bool
     {
-        return $this->kind === ResultKind::SUCCESS;
+        return $this->code === ResultCode::SUCCESS;
     }
 }

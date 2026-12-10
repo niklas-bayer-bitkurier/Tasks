@@ -2,7 +2,7 @@
 
 namespace Tasks\Models\Users;
 
-readonly class UserUpdateData implements UserIdProvider, UserNameProvider
+final readonly class UserUpdateData implements UserIdProvider, UserNameProvider
 {
 
     public int $id;

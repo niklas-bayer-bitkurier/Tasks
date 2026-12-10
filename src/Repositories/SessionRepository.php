@@ -7,15 +7,29 @@ use PDOException;
 use Tasks\Models\Sessions\Session;
 use Tasks\Models\Users\User;
 
+/**
+ * Represents a repository that handles finding, saving, and deleting operation for session data.
+ */
 readonly class SessionRepository
 {
     private PDO $pdo;
 
+    /**
+     * Initializes a new instance of the {@see SessionRepository} class.
+     *
+     * @param PDO $pdo The database connection to use.
+     */
     public function __construct(PDO $pdo)
     {
         $this->pdo = $pdo;
     }
 
+    /**
+     * Retrieves a session by its token hash.
+     *
+     * @param string $tokenHash The token hash to look for.
+     * @return ?Session An object representing the retrieves session or null if no session with the specified token hash was be found.
+     */
     public function findByTokenHash(string $tokenHash): ?Session
     {
         try {
@@ -44,6 +58,12 @@ readonly class SessionRepository
         }
     }
 
+    /**
+     * Stores the session data.
+     *
+     * @param Session $session The session to store.
+     * @return bool True if the session could be stored; otherwise, false.
+     */
     public function save(Session $session): bool
     {
         try {
@@ -67,6 +87,12 @@ readonly class SessionRepository
         }
     }
 
+    /**
+     * Deletes a session.
+     *
+     * @param Session $session The session to delete.
+     * @return bool True if the session could be deleted; otherwise, false.
+     */
     public function delete(Session $session): bool
     {
         try {

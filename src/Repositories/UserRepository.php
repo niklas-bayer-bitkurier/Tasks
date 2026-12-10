@@ -137,7 +137,7 @@ readonly class UserRepository
 
             $userId = (int)$this->pdo->lastInsertId();
             $this->pdo->commit();
-            return new User($userId, $user['name'], $user['role'] ?? 'u');
+            return new User($userId, $user->name, 'u');
         } catch (\Exception $e) {
             if ($this->pdo->inTransaction())
                 $this->pdo->rollBack();
