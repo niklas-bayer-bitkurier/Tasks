@@ -58,9 +58,14 @@ class SessionHelper
     public static function getSessionFromGlobals(SessionRepository $sessionRepository): ?Session
     {
         $token = $_COOKIE[self::getSessionCookieName()] ?? null;
-        return isset($token)
-            ? $sessionRepository->findByTokenHash(self::hashToken($token))
-            : null;
+        if (!isset($token))
+            return null;
+
+        $session = $sessionRepository->findByTokenHash(self::hashToken($token));
+        if (!$session->isValid())
+            return null;
+
+        return $session;
     }
 
     public static function terminate(Session $session): void
