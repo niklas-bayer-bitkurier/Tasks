@@ -101,13 +101,23 @@ class Router
      */
     public function dispatch(Request $request): Response
     {
-        $path = $request->path;
+        /** @var callable(Request): Response $handler */
+        $handler = self::match($request->path, $request->method);
+        return $handler($request);
+    }
+
+    /**
+     * Retrieves the registered handler for the specified path and method.
+     *
+     * @param string $path The path that is requested.
+     * @param string $method The HTTP method that is requested.
+     * @return callable(Request): Response The handler that is responsible for invoking the corresponding controller.
+     * @throws NotFoundException If no route matches the request path.
+     * @throws MethodNotAllowedException If the request method is not supported by the matched route.
+     */
+    private function match(string $path, string $method): callable {
         /** @var array<string, callable(Request): Response> $route */
         $route = $this->routes[$path] ?? throw new NotFoundException($path);
-        $method = $request->method;
-        /** @var callable(Request): Response $handler */
-        $handler = $route[$method] ?? throw new MethodNotAllowedException($path, $method);
-
-        return $handler($request);
+        return $route[$method] ?? throw new MethodNotAllowedException($path, $method);
     }
 }
