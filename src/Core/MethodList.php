@@ -57,7 +57,7 @@ class MethodList implements IteratorAggregate
      * Retrieves the registered handler of the specified method.
      *
      * @param string $methodName The name of the method.
-     * @return callable|null A callable that represents the handler for the method or null if the method could not be found.
+     * @return ?callable A callable that represents the handler for the method or null if the method could not be found.
      */
     public function getMethod(string $methodName): ?callable
     {

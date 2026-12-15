@@ -58,15 +58,20 @@ class RouteList implements IteratorAggregate
      * Retrieves the registered route for the specified name.
      *
      * @param string $name The name of the route.
-     * @return callable|null The route to retrieve or null of no route with the specified name could be found.
+     * @return ?callable The route to retrieve or null of no route with the specified name could be found.
      */
     public function findByName(string $name): ?Route
     {
+        if (!$this->isSealed)
+            throw new \RuntimeException("Cannot use unsealed route list.");
+
         return array_find($this->routes, fn($route) => $route->name === $name);
     }
 
     public function getIterator(): Traversable
     {
+        if (!$this->isSealed)
+            throw new \RuntimeException("Cannot use unsealed route list.");
         return new \ArrayIterator($this->routes);
     }
 }
