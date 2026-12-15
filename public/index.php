@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use Tasks\Controllers\SessionController;
+use Tasks\Core\RouteHierarchyBuilder;
 use Tasks\Core\Router;
 use Tasks\Core\Response;
 use Tasks\Database\Database;
@@ -18,9 +19,7 @@ $sessionRepository = new SessionRepository($database->getConnection());
 $userController = new UserController(new UserService($userRepository));
 $sessionController = new SessionController(new SessionService($sessionRepository, $userRepository));
 $request = Tasks\Core\Request::fromGlobals($sessionRepository);
-$router = new Router();
-
-register_routes($router, $userController, $sessionController);
+$router = createRouter($userController, $sessionController);
 
 try {
     $response = $router->dispatch($request);
@@ -35,35 +34,37 @@ try {
     exit;
 }
 
-function register_routes(Router $router, UserController $userController, SessionController $sessionController): void
+function createRouter(UserController $userController, SessionController $sessionController): Router
 {
     try {
-        $router->get('/', function ($request) {
+        $builder = new RouteHierarchyBuilder();
+        $builder->get('/', function ($request) {
             return new Response("GET on endpoint /", 200);
         });
 
-        $router->get('/users', function ($request) use ($userController) {
+        $builder->get('/users', function ($request) use ($userController) {
             if (empty($request->params)) {
                 return $userController->getAll($request);
             }
             return $userController->getById($request);
         });
 
-        $router->get('/login', function ($request) use ($sessionController) {
+        $builder->get('/login', function ($request) use ($sessionController) {
             return $sessionController->getLoginStatus($request);
         });
-        $router->post('/login', function ($request) use ($sessionController) {
+        $builder->post('/login', function ($request) use ($sessionController) {
             return $sessionController->login($request);
         });
-        $router->post('/signup', function ($request) use ($sessionController) {
+        $builder->post('/signup', function ($request) use ($sessionController) {
             return $sessionController->signup($request);
         });
-        $router->get('/logout', function ($request) use ($sessionController) {
+        $builder->get('/logout', function ($request) use ($sessionController) {
             return $sessionController->getLoginStatus($request);
         });
-        $router->post('/logout', function ($request) use ($sessionController) {
+        $builder->post('/logout', function ($request) use ($sessionController) {
             return $sessionController->logout($request);
         });
+        return new Router($builder->build());
     } catch (\Tasks\Core\Exceptions\TooManyMethodsOnRouteException $e) {
         $response = new Response(get_class($e), 500);
         $response->body = [$e->getMessage()];
