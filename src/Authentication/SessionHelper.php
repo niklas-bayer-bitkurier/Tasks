@@ -90,7 +90,7 @@ class SessionHelper
             return null;
 
         $session = $sessionRepository->findByTokenHash(self::hashToken($token));
-        if (!$session->isValid())
+        if (!$session?->isValid())
             return null;
 
         return $session;
