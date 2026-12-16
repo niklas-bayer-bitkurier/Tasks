@@ -14,12 +14,14 @@ readonly class MiddlewareDefinition
     public array $args;
 
     /**
-     * @param string $name
+     * @param string $class
      * @param mixed ...$args
      */
-    public function __construct(string $name, ... $args)
+    public function __construct(string $class, ...$args)
     {
-        $this->class = $name;
+        if (!is_subclass_of($class, Middleware::class))
+            throw new \RuntimeException("Middleware '{$class}' must implement " . Middleware::class);
+        $this->class = $class;
         $this->args = $args;
     }
 }

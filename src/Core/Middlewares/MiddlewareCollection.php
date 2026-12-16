@@ -27,12 +27,6 @@ class MiddlewareCollection
         if ($this->isSealed)
             throw new \RuntimeException("Cannot add on sealed middleware collection.");
 
-        if(!is_subclass_of($middleware->class, Middleware::class))
-            throw new \RuntimeException("Middleware '{$middleware->class}' must implement " . Middleware::class);
-
-        if (in_array($middleware, $this->middlewares, true))
-            return false;
-
         $this->middlewares[] = $middleware;
         return true;
     }
