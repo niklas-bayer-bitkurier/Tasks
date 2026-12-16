@@ -34,9 +34,10 @@ class Router
      */
     public function dispatch(Request $request): Response
     {
-        /** @var callable(Request): Response $handler */
-        $handler = self::match($request->path, $request->method);
-        return $handler($request);
+        $match = self::match($request->path, $request->method);
+        $handler = $match->handler;
+        $pipeline = RequestHandlerPipeline::build($match->middlewares);
+        return $pipeline->handle($request, $handler);
     }
 
     /**
@@ -44,13 +45,15 @@ class Router
      *
      * @param string $path The path that is requested.
      * @param string $method The HTTP method that is requested.
-     * @return callable(Request): Response The handler that is responsible for invoking the corresponding controller.
+     * @return RouterMatchResult The handler that is responsible for invoking the corresponding controller.
      * @throws NotFoundException If no route matches the request path.
      * @throws MethodNotAllowedException If the request method is not supported by the matched route.
      */
-    private function match(string $path, string $method): callable {
+    private function match(string $path, string $method): RouterMatchResult {
         $route = $this->matchRoute($path, $this->rootRoute) ?? throw new NotFoundException($path);
-        return $route->methods->getMethod($method) ?? throw new MethodNotAllowedException($path, $method);
+        $handler = $route->methods->getMethod($method) ?? throw new MethodNotAllowedException($path, $method);
+        $middlewares = $this->retrieveMiddlewares($route, $method);
+        return new RouterMatchResult($route, $middlewares, $handler);
     }
 
     /**
@@ -76,5 +79,23 @@ class Router
         }
 
         return null;
+    }
+
+    private function retrieveMiddlewares(Route $route, string $method): array
+    {
+        $parentMiddlewares = [];
+
+        while (($route = $route->parent) !== null) {
+            $parentMiddlewares = [
+                ...$route->middlewares->get(),
+                ...$parentMiddlewares
+            ];
+        }
+
+        return [
+            ...$parentMiddlewares,
+            ...$route->middlewares->get(),
+            ...$route->methods->getMiddlewares($method)
+        ];
     }
 }

@@ -3,6 +3,7 @@
 namespace Tasks\Core;
 
 use IteratorAggregate;
+use Tasks\Core\Middlewares\MiddlewareDefinition;
 use Traversable;
 
 /**
@@ -12,7 +13,8 @@ use Traversable;
  */
 class MethodList implements IteratorAggregate
 {
-    private array $methods;
+    /** @var array<string, MethodDefinition> */
+    private array $methods = [];
     private bool $isSealed;
 
     /**
@@ -20,7 +22,6 @@ class MethodList implements IteratorAggregate
      */
     public function __construct()
     {
-        $this->methods = [];
         $this->isSealed = false;
     }
 
@@ -32,6 +33,8 @@ class MethodList implements IteratorAggregate
     public function seal(): void
     {
         $this->isSealed = true;
+        foreach ($this->methods as $method)
+            $method->middlewares->seal();
     }
 
     /**
@@ -49,8 +52,19 @@ class MethodList implements IteratorAggregate
         if (isset($this->methods[$methodName]))
             return false;
 
-        $this->methods[$methodName] = $handler;
+        $this->methods[$methodName] = new MethodDefinition($handler);
         return true;
+    }
+
+    public function registerMiddleware(string $methodName, MiddlewareDefinition $middleware): bool
+    {
+        if ($this->isSealed)
+            throw new \RuntimeException("Cannot register on sealed method list.");
+
+        if (!isset($this->methods[$methodName]))
+            return false;
+
+        return $this->methods[$methodName]->registerMiddleware($middleware);
     }
 
     /**
@@ -59,12 +73,17 @@ class MethodList implements IteratorAggregate
      * @param string $methodName The name of the method.
      * @return ?callable A callable that represents the handler for the method or null if the method could not be found.
      */
-    public function getMethod(string $methodName): ?callable
+    public function getMethod(string $methodName): ?RequestHandler
     {
         if (!$this->isSealed)
             throw new \RuntimeException("Cannot use unsealed method list.");
 
-        return $this->methods[$methodName] ?? null;
+        return $this->methods[$methodName]->handler ?? null;
+    }
+
+    public function getMiddlewares(string $method): ?array
+    {
+        return $this->methods[$method]->middlewares->get() ?? throw new \RuntimeException("Method not registered.");
     }
 
     public function getIterator(): Traversable

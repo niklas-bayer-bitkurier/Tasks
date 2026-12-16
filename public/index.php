@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use Tasks\Controllers\SessionController;
+use Tasks\Core\Middlewares\MiddlewareDefinition;
 use Tasks\Core\RouteHierarchyBuilder;
 use Tasks\Core\Router;
 use Tasks\Core\Response;
@@ -47,7 +48,7 @@ function createRouter(UserController $userController, SessionController $session
                 return $userController->getAll($request);
             }
             return $userController->getById($request);
-        });
+        })->middlewareOnMethod(new MiddlewareDefinition(\Tasks\Core\Middlewares\AuthenticationMiddleware::class, []));
 
         $builder->get('/login', function ($request) use ($sessionController) {
             return $sessionController->getLoginStatus($request);

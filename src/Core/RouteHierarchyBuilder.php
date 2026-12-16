@@ -17,7 +17,7 @@ class RouteHierarchyBuilder
      */
     public function __construct()
     {
-        $this->root = new Route('/');
+        $this->root = new Route('/', null);
         $this->isSealed = false;
     }
 
@@ -43,7 +43,7 @@ class RouteHierarchyBuilder
      *
      * @throws TooManyMethodsOnRouteException If the request method is already registered for the specified route.
      */
-    public function get(string $path, callable $handler): void
+    public function get(string $path, callable $handler): RouteWrapper
     {
         if ($this->isSealed)
             throw new \RuntimeException("Cannot register GET on sealed route list builder.");
@@ -53,6 +53,7 @@ class RouteHierarchyBuilder
         $route = $this->matryoshkify($path);
         if (!$route->methods->registerMethod('GET', $handler))
             throw new TooManyMethodsOnRouteException($path, 'GET');
+        return new RouteWrapper($route, "GET");
     }
 
     /**
@@ -63,7 +64,7 @@ class RouteHierarchyBuilder
      *
      * @throws TooManyMethodsOnRouteException If the request method is already registered for the specified route.
      */
-    public function post(string $path, callable $handler): void
+    public function post(string $path, callable $handler): RouteWrapper
     {
         if ($this->isSealed)
             throw new \RuntimeException("Cannot register POST on sealed route list builder.");
@@ -74,6 +75,7 @@ class RouteHierarchyBuilder
         $route = $this->matryoshkify($path);
         if (!$route->methods->registerMethod('POST', $handler))
             throw new TooManyMethodsOnRouteException($path, 'POST');
+        return new RouteWrapper($route, "POST");
     }
 
     /**
@@ -84,7 +86,7 @@ class RouteHierarchyBuilder
      *
      * @throws TooManyMethodsOnRouteException If the request method is already registered for the specified route.
      */
-    public function patch(string $path, callable $handler): void
+    public function patch(string $path, callable $handler): RouteWrapper
     {
         if ($this->isSealed)
             throw new \RuntimeException("Cannot register PATCH on sealed route list builder.");
@@ -95,6 +97,7 @@ class RouteHierarchyBuilder
         $route = $this->matryoshkify($path);
         if (!$route->methods->registerMethod('PATCH', $handler))
             throw new TooManyMethodsOnRouteException($path, 'PATCH');
+        return new RouteWrapper($route, "PATCH");
     }
 
     /**
@@ -105,7 +108,7 @@ class RouteHierarchyBuilder
      *
      * @throws TooManyMethodsOnRouteException If the request method is already registered for the specified route.
      */
-    public function delete(string $path, callable $handler): void
+    public function delete(string $path, callable $handler): RouteWrapper
     {
         if ($this->isSealed)
             throw new \RuntimeException("Cannot register DELETE on sealed route list builder.");
@@ -116,6 +119,7 @@ class RouteHierarchyBuilder
         $route = $this->matryoshkify($path);
         if (!$route->methods->registerMethod('DELETE', $handler))
             throw new TooManyMethodsOnRouteException($path, 'DELETE');
+        return new RouteWrapper($route, "DELETE");
     }
 
     /**
@@ -159,7 +163,7 @@ class RouteHierarchyBuilder
         $nextIndex = $index + 1;
 
         if ($route === null) {
-            $route = new Route('/' . implode('/', array_slice($parentNames, 0, $nextIndex)));
+            $route = new Route('/' . implode('/', array_slice($parentNames, 0, $nextIndex)), $root);
             $root->children->registerRoute($route);
         }
 

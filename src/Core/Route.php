@@ -2,6 +2,11 @@
 
 namespace Tasks\Core;
 
+use Tasks\Core\Exceptions\TooManyMethodsOnMethodException;
+use Tasks\Core\Exceptions\TooManyMiddlewaresOnRouteException;
+use Tasks\Core\Middlewares\MiddlewareCollection;
+use Tasks\Core\Middlewares\MiddlewareDefinition;
+
 /**
  * Represents a HTTP route.
  */
@@ -20,22 +25,27 @@ class Route
      */
     public MethodList $methods;
     /**
-     * @var RouteList
-     * The subroutes of the route.
+     * @var RouteList The subroutes of the route.
      */
     public RouteList $children;
+    public bool $isSealed;
+    public MiddlewareCollection $middlewares;
+    public readonly ?Route $parent;
 
     /**
      * Initializes a new instance of the {@see Route} class.
      *
      * @param string $path The path of the route.
      */
-    public function __construct(string $path)
+    public function __construct(string $path, ?Route $parent)
     {
         $this->name = self::extractName($path);
         $this->path = $path;
         $this->methods = new MethodList();
         $this->children = new RouteList();
+        $this->isSealed = false;
+        $this->middlewares = new MiddlewareCollection();
+        $this->parent = $parent;
     }
 
     /**
@@ -45,8 +55,23 @@ class Route
      */
     public function seal(): void
     {
+        $this->isSealed = true;
         $this->methods->seal();
         $this->children->seal();
+    }
+
+    public function middleware(MiddlewareDefinition $middleware): Route
+    {
+        if (!$this->middlewares->registerMiddleware($middleware))
+            throw new TooManyMiddlewaresOnRouteException($this->path, $middleware);
+        return $this;
+    }
+
+    public function middlewareOnMethod(string $method, MiddlewareDefinition $middleware): Route
+    {
+        if (!$this->methods->registerMiddleware($method, $middleware))
+            throw new TooManyMethodsOnMethodException($this->path, $method, $middleware);
+        return $this;
     }
 
     /**
