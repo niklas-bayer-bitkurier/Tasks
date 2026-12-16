@@ -5,6 +5,9 @@ namespace Tasks\Core\Exceptions;
 use Exception;
 use Tasks\Core\Middlewares\MiddlewareDefinition;
 
+/**
+ * Represents an exception thrown when a middleware is registered more than once for the same route.
+ */
 class TooManyMiddlewaresOnRouteException extends Exception
 {
     /**

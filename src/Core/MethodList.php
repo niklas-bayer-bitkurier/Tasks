@@ -56,6 +56,13 @@ class MethodList implements IteratorAggregate
         return true;
     }
 
+    /**
+     * Registers a new middleware for the specified method.
+     *
+     * @param string $methodName The name of the method to register for.
+     * @param MiddlewareDefinition $middleware The middleware to be registered.
+     * @return bool True if the middleware is registered successfully; otherwise, false.
+     */
     public function registerMiddleware(string $methodName, MiddlewareDefinition $middleware): bool
     {
         if ($this->isSealed)
@@ -71,7 +78,7 @@ class MethodList implements IteratorAggregate
      * Retrieves the registered handler of the specified method.
      *
      * @param string $methodName The name of the method.
-     * @return ?callable A callable that represents the handler for the method or null if the method could not be found.
+     * @return ?RequestHandler An object representing the HTTP method handler or null if the method could not be found.
      */
     public function getMethod(string $methodName): ?RequestHandler
     {
@@ -81,6 +88,12 @@ class MethodList implements IteratorAggregate
         return $this->methods[$methodName]->handler ?? null;
     }
 
+    /**
+     * Retrieves the registered middlewares for the specified method.
+     *
+     * @param string $method The name of the method.
+     * @return ?array<string, MethodDefinition> An array containing the registered middleware definitions.
+     */
     public function getMiddlewares(string $method): ?array
     {
         return $this->methods[$method]->middlewares->get() ?? throw new \RuntimeException("Method not registered.");

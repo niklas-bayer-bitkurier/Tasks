@@ -40,7 +40,7 @@ class RouteHierarchyBuilder
      *
      * @param string $path The path of the route.
      * @param callable(Request): Response $handler The handler to execute when the route is accessed.
-     *
+     * @return RouteWrapper An object that allows method call concatenation for convenient middleware registration for this route.
      * @throws TooManyMethodsOnRouteException If the request method is already registered for the specified route.
      */
     public function get(string $path, callable $handler): RouteWrapper
@@ -61,7 +61,7 @@ class RouteHierarchyBuilder
      *
      * @param string $path The path of the route.
      * @param callable(Request): Response $handler The handler to execute when the route is accessed.
-     *
+     * @return RouteWrapper An object that allows method call concatenation for convenient middleware registration for this route.
      * @throws TooManyMethodsOnRouteException If the request method is already registered for the specified route.
      */
     public function post(string $path, callable $handler): RouteWrapper
@@ -83,7 +83,7 @@ class RouteHierarchyBuilder
      *
      * @param string $path The path of the route.
      * @param callable(Request): Response $handler The handler to execute when the route is accessed.
-     *
+     * @return RouteWrapper An object that allows method call concatenation for convenient middleware registration for this route.
      * @throws TooManyMethodsOnRouteException If the request method is already registered for the specified route.
      */
     public function patch(string $path, callable $handler): RouteWrapper
@@ -105,7 +105,7 @@ class RouteHierarchyBuilder
      *
      * @param string $path The path of the route.
      * @param callable(Request): Response $handler The handler to execute when the route is accessed.
-     *
+     * @return RouteWrapper An object that allows method call concatenation for convenient middleware registration for this route.
      * @throws TooManyMethodsOnRouteException If the request method is already registered for the specified route.
      */
     public function delete(string $path, callable $handler): RouteWrapper

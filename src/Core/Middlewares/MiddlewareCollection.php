@@ -2,13 +2,21 @@
 
 namespace Tasks\Core\Middlewares;
 
+use RuntimeException;
+
+/**
+ * Represents a collection of middleware definitions.
+ */
 class MiddlewareCollection
 {
-    private array $middlewares;
+    /** @var MiddlewareDefinition[] */
+    private array $middlewares = [];
     private bool $isSealed;
 
+    /**
+     * Initializes a new instance of the {@see MiddlewareCollection} class.
+     */
     public function __construct() {
-        $this->middlewares = [];
         $this->isSealed = false;
     }
 
@@ -22,17 +30,26 @@ class MiddlewareCollection
         $this->isSealed = true;
     }
 
+    /**
+     * Registers a new middleware.
+     *
+     * @param MiddlewareDefinition $middleware The middleware to register.
+     * @return bool True if the middleware is successfully registered; otherwise, false.
+     * @throws RuntimeException If the collection is already sealed.
+     */
     public function registerMiddleware(MiddlewareDefinition $middleware): bool
     {
         if ($this->isSealed)
-            throw new \RuntimeException("Cannot add on sealed middleware collection.");
+            throw new RuntimeException("Cannot add on sealed middleware collection.");
 
         $this->middlewares[] = $middleware;
         return true;
     }
 
     /**
-     * @return MiddlewareDefinition[]
+     * Retrieves the registered middlewares.
+     *
+     * @return MiddlewareDefinition[] An array containing the registered middlewares.
      */
     public function get(): array
     {

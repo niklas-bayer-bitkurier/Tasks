@@ -5,7 +5,10 @@ namespace Tasks\Core\Exceptions;
 use Exception;
 use Tasks\Core\Middlewares\MiddlewareDefinition;
 
-class TooManyMethodsOnMethodException extends Exception
+/**
+ * Represents an exception thrown when a middleware is registered more than once for the same method.
+ */
+class TooManyMiddlewaresOnMethodException extends Exception
 {
     /**
      * Initializes a new instance of the {@see TooManyMethodsOnRouteException} class.
