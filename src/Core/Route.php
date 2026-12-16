@@ -74,6 +74,26 @@ class Route
         return $this;
     }
 
+    public function retrieveMiddlewares(string $method): array
+    {
+        $parentMiddlewares = [];
+        $route = $this->parent;
+
+        while ($route !== null) {
+            $parentMiddlewares = [
+                ...$route->middlewares->get(),
+                ...$parentMiddlewares
+            ];
+            $route = $route->parent;
+        }
+
+        return [
+            ...$parentMiddlewares,
+            ...$this->middlewares->get(),
+            ...$this->methods->getMiddlewares($method)
+        ];
+    }
+
     /**
      * Retrieves the name of the specified path which is the last segment of the path or '/' for root paths.
      *

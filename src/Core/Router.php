@@ -52,7 +52,7 @@ class Router
     private function match(string $path, string $method): RouterMatchResult {
         $route = $this->matchRoute($path, $this->rootRoute) ?? throw new NotFoundException($path);
         $handler = $route->methods->getMethod($method) ?? throw new MethodNotAllowedException($path, $method);
-        $middlewares = $this->retrieveMiddlewares($route, $method);
+        $middlewares = $route->retrieveMiddlewares($method);
         return new RouterMatchResult($route, $middlewares, $handler);
     }
 
@@ -79,23 +79,5 @@ class Router
         }
 
         return null;
-    }
-
-    private function retrieveMiddlewares(Route $route, string $method): array
-    {
-        $parentMiddlewares = [];
-
-        while (($route = $route->parent) !== null) {
-            $parentMiddlewares = [
-                ...$route->middlewares->get(),
-                ...$parentMiddlewares
-            ];
-        }
-
-        return [
-            ...$parentMiddlewares,
-            ...$route->middlewares->get(),
-            ...$route->methods->getMiddlewares($method)
-        ];
     }
 }
