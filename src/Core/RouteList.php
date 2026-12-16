@@ -62,9 +62,6 @@ class RouteList implements IteratorAggregate
      */
     public function findByName(string $name): ?Route
     {
-        if (!$this->isSealed)
-            throw new \RuntimeException("Cannot use unsealed route list.");
-
         return array_find($this->routes, fn($route) => $route->name === $name);
     }
 
